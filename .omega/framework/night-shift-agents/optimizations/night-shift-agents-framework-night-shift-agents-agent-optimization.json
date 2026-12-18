@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "description": "Baseline candidate generated from a code-first Omega agent.",
+      "id": "night-shift-agents-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "agentId": "night-shift-agents",
+            "bundleId": "night-shift-agents-framework",
+            "role": "baseline"
+          }
+        }
+      },
+      "spec": "../agents/night-shift-agents.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedScenarios": 0,
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "evalSuites": [
+    "../evals/night-shift-agents-framework-night-shift-agents-agent-eval.json"
+  ],
+  "id": "night-shift-agents-framework-night-shift-agents-agent-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "night-shift-agents",
+        "bundleId": "night-shift-agents-framework",
+        "optimizer": "agent"
+      }
+    }
+  }
+}
