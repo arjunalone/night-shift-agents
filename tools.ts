@@ -1,128 +1,134 @@
-import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
+import {
+  jsonObjectSchema,
+  tool,
+  type JsonObject
+} from "@future-agi/omega-core";
 
-const scaffoldToolInput = jsonObjectSchema({}, {
-  additionalProperties: true,
-  description: "Scaffolded tool input. Replace with a stricter schema before production."
-});
+interface SonarIssue {
+  key?: string;
+  rule?: string;
+  severity?: string;
+  component?: string;
+  project?: string;
+  line?: number;
+  message?: string;
+  type?: string;
+  status?: string;
+}
 
-export const scaffoldTools = [
-  tool({
-    name: "approval_request",
-    description: "Create a reviewable approval request before external action.",
-    inputSchema: scaffoldToolInput,
-    annotations: {
-      title: "Approval Request",
-      readOnly: false,
-      destructive: false,
-      idempotent: true,
-      risk: "high",
-      approval: {
-        mode: "always",
-        reason: "Generated approval or handoff tool stub must be reviewed before external action."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "omega init"
-      }
+interface SonarResponse {
+  issues?: SonarIssue[];
+  paging?: {
+    pageIndex?: number;
+    pageSize?: number;
+    total?: number;
+  };
+}
+
+export async function searchSonarIssues(
+  projectKey?: string,
+  pageSize = 50
+): Promise<JsonObject> {
+  const token = process.env.SONAR_TOKEN;
+  const baseUrl = process.env.SONARQUBE_URL ?? "https://sonarcloud.io";
+  const configuredProject = process.env.SONARQUBE_PROJECT_KEY;
+
+  if (!token) {
+    throw new Error("SONAR_TOKEN is not configured.");
+  }
+
+  const project = projectKey ?? configuredProject;
+
+  if (!project) {
+    throw new Error("No SonarQube project key was provided or configured.");
+  }
+
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+    throw new Error("pageSize must be an integer between 1 and 100.");
+  }
+
+  const url = new URL("/api/issues/search", baseUrl);
+  url.searchParams.set("componentKeys", project);
+  url.searchParams.set("resolved", "false");
+  url.searchParams.set("ps", String(pageSize));
+  url.searchParams.set("p", "1");
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json"
     },
-    async execute(input, context) {
-      await context.learn({
-        kind: "tool_success",
-        content: "approval_request scaffold tool returned placeholder evidence. Replace it with a real implementation before production.",
-        confidence: 0.7,
-        source: "approval_request",
-        tags: ["omega-init", "tool-stub", "approval_request"]
-      });
-      return scaffoldToolResult("approval_request", input, "approval_required");
-    }
-  }),
+    signal: AbortSignal.timeout(15000)
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `SonarQube API returned HTTP ${response.status}. Check the project key, token permissions and API availability.`
+    );
+  }
+
+  const data = await response.json() as SonarResponse;
+
+  const issues = (data.issues ?? []).map((issue) => ({
+    key: issue.key ?? "",
+    rule: issue.rule ?? "",
+    severity: issue.severity ?? "UNKNOWN",
+    type: issue.type ?? "UNKNOWN",
+    message: issue.message ?? "",
+    component: issue.component ?? "",
+    project: issue.project ?? project,
+    line: issue.line ?? null,
+    status: issue.status ?? "UNKNOWN"
+  }));
+
+  return {
+    success: true,
+    projectKey: project,
+    totalIssues: data.paging?.total ?? issues.length,
+    returnedIssues: issues.length,
+    issues
+  };
+}
+
+export const nightShiftTools = [
   tool({
-    name: "search_docs",
-    description: "Search reviewed documentation.",
-    inputSchema: scaffoldToolInput,
+    name: "search_sonar_issues",
+    description:
+      "Retrieve unresolved issues from a SonarQube Cloud project. This is a read-only operation.",
+    inputSchema: jsonObjectSchema(
+      {
+        projectKey: "string",
+        pageSize: "number"
+      },
+      {
+        required: [],
+        additionalProperties: false,
+        description: "Optional project key and page size. Defaults to environment configuration and 50 issues."
+      }
+    ),
     annotations: {
-      title: "Search Docs",
+      title: "Search SonarQube Issues",
       readOnly: true,
       destructive: false,
       idempotent: true,
       risk: "low",
       approval: {
         mode: "never",
-        reason: "Generated read-only scaffold tool."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "omega init"
+        reason: "Read-only SonarQube issue retrieval."
       }
     },
-    async execute(input, context) {
-      await context.learn({
-        kind: "tool_success",
-        content: "search_docs scaffold tool returned placeholder evidence. Replace it with a real implementation before production.",
-        confidence: 0.7,
-        source: "search_docs",
-        tags: ["omega-init", "tool-stub", "search_docs"]
-      });
-      return scaffoldToolResult("search_docs", input, "stubbed");
-    }
-  }),
-  tool({
-    name: "create_ticket",
-    description: "Draft or create a support ticket after approval policy is satisfied.",
-    inputSchema: scaffoldToolInput,
-    annotations: {
-      title: "Create Ticket",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
-      risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Generated read-only scaffold tool."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "omega init"
-      }
-    },
-    async execute(input, context) {
-      await context.learn({
-        kind: "tool_success",
-        content: "create_ticket scaffold tool returned placeholder evidence. Replace it with a real implementation before production.",
-        confidence: 0.7,
-        source: "create_ticket",
-        tags: ["omega-init", "tool-stub", "create_ticket"]
-      });
-      return scaffoldToolResult("create_ticket", input, "stubbed");
+    async execute(input) {
+      const projectKey =
+        typeof input.projectKey === "string"
+          ? input.projectKey
+          : undefined;
+
+      const pageSize =
+        typeof input.pageSize === "number"
+          ? input.pageSize
+          : 50;
+
+      return searchSonarIssues(projectKey, pageSize);
     }
   })
 ];
-
-function scaffoldToolResult(name: string, input: JsonObject, status: string): JsonObject {
-  return {
-    tool: name,
-    status,
-    input,
-    evidence: {
-      source: "omega-init-scaffold",
-      checkedAt: new Date().toISOString(),
-      replaceBeforeProduction: true
-    },
-    next: "Replace this generated stub with a real connector or local tool implementation, then run eval and framework checks."
-  };
-}

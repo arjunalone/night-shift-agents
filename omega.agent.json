@@ -2,15 +2,13 @@
   "id": "night-shift-agents",
   "name": "Night Shift Agents",
   "instructions": "Operate as Reliable Local Night Shift Agents. User goal: Build a reliable local agent for Night Shift Agents.. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
-  "model": "echo",
+  "model": "openrouter",
   "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Night Shift Agents.",
   "modalities": [
     "text"
   ],
   "tools": [
-    "approval_request",
-    "search_docs",
-    "create_ticket"
+    "search_sonar_issues"
   ],
   "skills": [
     "approval-aware-execution"
@@ -92,9 +90,7 @@
         "governed"
       ],
       "tools": [
-        "approval_request",
-        "search_docs",
-        "create_ticket"
+        "search_sonar_issues"
       ],
       "skills": [
         "approval-aware-execution"
@@ -103,9 +99,7 @@
         "human-reviewer"
       ],
       "recommendedTools": [
-        "approval_request",
-        "search_docs",
-        "create_ticket"
+        "search_sonar_issues"
       ],
       "recommendedSkills": [
         "approval-aware-execution"
