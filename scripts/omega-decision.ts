@@ -208,15 +208,18 @@ export function parseOmegaAssessment(text: string): OmegaAssessment {
     throw new Error("Omega returned invalid assessment scores.");
   }
 
+  if (!Array.isArray(parsed.evidence)) {
+    throw new Error("Omega returned invalid evidence (not_array).");
+  }
+  if (parsed.evidence.length < 1 || parsed.evidence.length > 8) {
+    throw new Error(`Omega returned invalid evidence (count=${parsed.evidence.length}).`);
+  }
   if (
-    !Array.isArray(parsed.evidence) ||
-    parsed.evidence.length < 1 ||
-    parsed.evidence.length > 8 ||
     !parsed.evidence.every(
       (item) => typeof item === "string" && item.trim().length > 0
     )
   ) {
-    throw new Error("Omega returned invalid evidence.");
+    throw new Error("Omega returned invalid evidence (non_string_or_empty).");
   }
 
   if (
@@ -562,7 +565,9 @@ export class OmegaDecisionEngine {
       let attemptsForProvider = 0;
 
       try {
-        const retryResult = await executeWithRetry(
+        let output: Awaited<ReturnType<typeof runtime.run>>;
+        try {
+          const retryResult = await executeWithRetry(
           async () => {
             attemptsForProvider += 1;
             const output = await runtime.run(agent, {
@@ -599,10 +604,11 @@ export class OmegaDecisionEngine {
           }
         );
 
-        totalAttempts += attemptsForProvider;
-        totalRetries += Math.max(0, attemptsForProvider - 1);
-
-        const output = retryResult.value;
+          output = retryResult.value;
+        } finally {
+          totalAttempts += attemptsForProvider;
+          totalRetries += Math.max(0, attemptsForProvider - 1);
+        }
         const assessment = parseOmegaAssessment(output.content as string);
         const result = applyDecisionPolicy(
           issue,
@@ -639,14 +645,12 @@ export class OmegaDecisionEngine {
 
         return result;
       } catch (error) {
-        totalAttempts += attemptsForProvider;
-        totalRetries += Math.max(0, attemptsForProvider - 1);
         lastError = error;
         const classification = classifyLlmError(error);
 
         if (classification.errorClass === "daily_quota_exhausted") {
           this.breaker.tripUntilNextUtcMidnight(provider);
-        } else if (classification.shouldFallback) {
+        } else if (classification.shouldFallback && classification.errorClass !== "invalid_output") {
           const cooldownMs = classification.errorClass === "timeout" ? 30_000 : 60_000;
           this.breaker.tripForMs(provider, cooldownMs);
         }

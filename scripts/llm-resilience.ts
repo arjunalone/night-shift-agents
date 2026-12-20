@@ -6,6 +6,7 @@ export type LlmErrorClass =
   | "timeout"
   | "transient_5xx"
   | "auth_error"
+  | "invalid_output"
   | "fatal";
 
 export interface ErrorClassification {
@@ -46,13 +47,15 @@ export interface OpenRouterQuotaSnapshot {
 }
 
 const DAILY_QUOTA_PATTERN =
-  /free-models-per-day|insufficient_quota|quota exceeded|daily limit/i;
+  /free-models-per-day|insufficient_quota|insufficient[_\s-]?balance|credit balance|quota exceeded|daily limit|\b402\b/i;
 const RATE_LIMIT_PATTERN = /rate limit|\b429\b|too many requests/i;
 const TIMEOUT_PATTERN =
   /timed? out|--timeout elapsed|\babort(?:ed)?\b|\betimedout\b/i;
 const TRANSIENT_PATTERN =
   /\b(?:502|503|504)\b|econnreset|socket hang up|service unavailable|bad gateway|gateway timeout/i;
 const AUTH_PATTERN = /\b(?:401|403)\b|invalid api key|unauthorized|forbidden/i;
+const INVALID_OUTPUT_PATTERN =
+  /omega returned (?:invalid|unexpected)|omega did not complete its triage response|provider declined/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -144,6 +147,16 @@ export function classifyLlmError(
     return {
       errorClass: "transient_5xx",
       retryable: true,
+      shouldFallback: true,
+      ...statusProp,
+      message
+    };
+  }
+
+  if (INVALID_OUTPUT_PATTERN.test(message)) {
+    return {
+      errorClass: "invalid_output",
+      retryable: false,
       shouldFallback: true,
       ...statusProp,
       message

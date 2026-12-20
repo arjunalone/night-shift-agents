@@ -23,7 +23,40 @@ const baseAgent = agentJson as AgentSpec;
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+// Google's OpenAI-compatible endpoint rejects OpenAI-specific fields like prompt_cache_key.
+const GEMINI_UNSUPPORTED_FIELDS = ["prompt_cache_key"] as const;
+
+const geminiCompatFetch: typeof fetch = async (input, init) => {
+  if (typeof init?.body === "string") {
+    try {
+      const parsed: unknown = JSON.parse(init.body);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const body = parsed as Record<string, unknown>;
+        let changed = false;
+        for (const field of GEMINI_UNSUPPORTED_FIELDS) {
+          if (field in body) {
+            delete body[field];
+            changed = true;
+          }
+        }
+        if (changed) {
+          const headers = new Headers(init.headers);
+          headers.delete("content-length");
+          return fetch(input, {
+            ...init,
+            headers,
+            body: JSON.stringify(body)
+          });
+        }
+      }
+    } catch {
+      // Leave non-JSON bodies untouched.
+    }
+  }
+  return fetch(input, init);
+};
 
 export function resolveOmegaProvider(
   explicit?: OmegaProviderId
@@ -70,6 +103,7 @@ function buildProviderConfig(
       baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
       apiKey,
       apiMode: "chat",
+      fetch: geminiCompatFetch,
       timeoutMs
     });
   }
@@ -193,10 +227,11 @@ Return exactly one JSON object with these keys:
   "regressionRisk": 0.0,
   "testability": 0.0,
   "evidenceQuality": 0.0,
-  "evidence": [],
+  "evidence": ["Specific file:line or rule citation"],
   "reasoning": "Explanation"
 }
 
+Include 1 to 6 concise plain-string items in "evidence" (never leave it empty).
 Do not include Markdown or additional text.
 `
   };

@@ -27,6 +27,10 @@ assert.equal(classifyLlmError("--timeout elapsed").errorClass, "timeout");
 assert.equal(classifyLlmError("upstream error", 503).errorClass, "transient_5xx");
 assert.equal(classifyLlmError("invalid api key", 401).errorClass, "auth_error");
 assert.equal(classifyLlmError("syntax error").errorClass, "fatal");
+assert.equal(classifyLlmError("HTTP 402 Insufficient Balance").errorClass, "daily_quota_exhausted");
+assert.equal(classifyLlmError("Omega returned invalid evidence (count=0).").errorClass, "invalid_output");
+assert.equal(classifyLlmError("Omega returned invalid evidence (count=0).").shouldFallback, true);
+assert.equal(classifyLlmError("Omega returned invalid evidence (count=0).").retryable, false);
 
 assert.equal(parseRetryAfterMs("3"), 3000);
 assert.equal(parseRetryAfterMs("invalid"), undefined);
