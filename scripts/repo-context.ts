@@ -173,7 +173,7 @@ function getSearchDirs(root: string, filePath: string | null): string[] {
 }
 
 function stripHashComments(content: string): string {
-  return content.replace(/#.*$/gm, "");
+  return content.replace(/#[^\r\n]*/gm, "");
 }
 
 function detectFramework(
