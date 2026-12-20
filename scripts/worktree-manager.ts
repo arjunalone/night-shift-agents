@@ -38,7 +38,8 @@ function createIssueSlug(issueId: string): string {
   const normalized = issueId
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-/, "")
+    .replace(/-$/, "")
     .slice(0, 40);
 
   if (!normalized) {
