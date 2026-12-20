@@ -302,7 +302,12 @@ export class DecisionMemory {
           ORDER BY latest.id DESC
           LIMIT 1
         )
-      WHERE o.outcome NOT IN ('SKIPPED', 'DEFERRED')
+      -- SKIPPED/DEFERRED are not repair attempts. EXECUTION_FAILED and
+      -- TIRION_TIMEOUT are infrastructure signals (permissions, provider,
+      -- timeouts), not evidence about whether the fix itself is viable.
+      WHERE o.outcome NOT IN (
+        'SKIPPED', 'DEFERRED', 'EXECUTION_FAILED', 'TIRION_TIMEOUT'
+      )
     `).all() as Record<string, unknown>[];
 
     const scored = rows.map((row) => {
