@@ -7,6 +7,7 @@ export interface TirionRunOptions {
   maxModelRequests?: number;
   providerProfile?: string;
   baseModel?: string;
+  denyTools?: readonly string[];
 }
 
 export interface TirionResult {
@@ -115,6 +116,13 @@ export async function runTirion(
     throw new Error("maxModelRequests must be a positive integer.");
   }
 
+  const denyTools = options.denyTools ?? [];
+  for (const pattern of denyTools) {
+    if (!pattern.trim() || pattern.startsWith("-")) {
+      throw new Error(`Invalid denyTools pattern: "${pattern}".`);
+    }
+  }
+
   const args = [
     "--mode", "build",
     "--build-provider-profile", providerProfile,
@@ -123,6 +131,7 @@ export async function runTirion(
     "--shell-sandbox", "required",
     "--prompt-permission-mode", "fail-on-ask",
     "--no-subagents",
+    ...denyTools.flatMap((pattern) => ["--deny-tool", pattern]),
     "--max-model-requests", String(maxModelRequests),
     "--timeout", String(timeoutSeconds),
     "--format", "result-json",

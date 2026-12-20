@@ -184,7 +184,13 @@ function resolvePolicy(
 }
 
 export function parseOmegaAssessment(text: string): OmegaAssessment {
-  const parsed: unknown = JSON.parse(extractJsonPayload(text));
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(extractJsonPayload(text));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Omega returned invalid JSON: ${reason}`);
+  }
 
   if (!isRecord(parsed)) {
     throw new Error("Omega response must be a JSON object.");
@@ -271,8 +277,12 @@ export function applyDecisionPolicy(
   const issueType = getOptionalIssueType(issue);
   const context = `${issue.rule} ${issueType} ${issue.message}`;
 
+  const isSecuritySensitive =
+    policy.sensitivePattern.test(context) ||
+    issueType.toUpperCase() === "VULNERABILITY";
+
   if (decision === "FIX") {
-    if (policy.sensitivePattern.test(context)) {
+    if (isSecuritySensitive) {
       overrides.push(
         "Security-sensitive context requires deferral and deeper inspection."
       );
@@ -311,13 +321,21 @@ export function applyDecisionPolicy(
     }
   }
 
-  if (
-    decision === "SKIP" &&
-    (assessment.confidence < policy.minSkipConfidence ||
-      assessment.evidenceQuality < policy.minSkipEvidenceQuality)
-  ) {
-    decision = "DEFER";
-    overrides.push("Insufficient evidence to safely discard this finding.");
+  if (decision === "SKIP") {
+    if (isSecuritySensitive) {
+      overrides.push(
+        "Security-sensitive context cannot be skipped automatically without human review."
+      );
+    }
+    if (
+      assessment.confidence < policy.minSkipConfidence ||
+      assessment.evidenceQuality < policy.minSkipEvidenceQuality
+    ) {
+      overrides.push("Insufficient evidence to safely discard this finding.");
+    }
+    if (overrides.length > 0) {
+      decision = "DEFER";
+    }
   }
 
   const simplicity = (6 - assessment.complexity) / 5;

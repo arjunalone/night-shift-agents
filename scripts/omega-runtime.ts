@@ -41,6 +41,10 @@ const geminiCompatFetch: typeof fetch = async (input, init) => {
             changed = true;
           }
         }
+        if (!("response_format" in body)) {
+          body.response_format = { type: "json_object" };
+          changed = true;
+        }
         if (changed) {
           const headers = new Headers(init.headers);
           headers.delete("content-length");
@@ -232,6 +236,7 @@ Return exactly one JSON object with these keys:
 }
 
 Include 1 to 6 concise plain-string items in "evidence" (never leave it empty).
+Escape any double quotes inside JSON string values (or use single quotes/backticks inside code snippets) so the JSON parses strictly.
 Do not include Markdown or additional text.
 `
   };

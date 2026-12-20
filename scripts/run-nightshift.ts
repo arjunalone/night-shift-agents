@@ -4,10 +4,12 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   symlinkSync,
   unlinkSync,
   writeFileSync
 } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { DecisionMemory, type RecordedOutcome } from "./decision-memory.js";
@@ -135,6 +137,66 @@ function parseTirionRoutes(raw: string | undefined): TirionProviderRoute[] {
   return routes;
 }
 
+interface AllowedPathRoot {
+  dir: string;
+  allowEqual: boolean;
+}
+
+function resolveCanonicalPath(targetPath: string): string {
+  const resolved = path.resolve(targetPath);
+  const tail: string[] = [];
+  let cursor = resolved;
+  while (!existsSync(cursor)) {
+    const parent = path.dirname(cursor);
+    if (parent === cursor) {
+      return resolved;
+    }
+    tail.unshift(path.basename(cursor));
+    cursor = parent;
+  }
+  const realExisting = realpathSync(cursor);
+  return tail.length > 0 ? path.join(realExisting, ...tail) : realExisting;
+}
+
+function isWithinDirectory(
+  candidate: string,
+  allowedRoot: string,
+  allowEqual: boolean
+): boolean {
+  if (allowEqual && candidate === allowedRoot) {
+    return true;
+  }
+  const prefix = allowedRoot.endsWith(path.sep)
+    ? allowedRoot
+    : `${allowedRoot}${path.sep}`;
+  return candidate.startsWith(prefix);
+}
+
+function assertPathWithinRoots(
+  rawPath: string,
+  allowedRoots: readonly AllowedPathRoot[],
+  label: string,
+  options: { mustExist?: boolean } = {}
+): string {
+  if (rawPath.includes("\0")) {
+    throw new Error(`Invalid ${label}: path must not contain null bytes.`);
+  }
+  const resolved = path.resolve(rawPath);
+  if (options.mustExist && !existsSync(resolved)) {
+    throw new Error(`Invalid ${label}: path does not exist (${resolved}).`);
+  }
+  const canonical = resolveCanonicalPath(resolved);
+  for (const root of allowedRoots) {
+    const canonicalRoot = resolveCanonicalPath(root.dir);
+    if (isWithinDirectory(canonical, canonicalRoot, root.allowEqual)) {
+      return canonical;
+    }
+  }
+  throw new Error(
+    `Invalid ${label}: path "${canonical}" is outside allowed directories.`
+  );
+}
+
 function parseCliConfig(): CliConfig {
   const { values } = parseArgs({
     strict: true,
@@ -160,7 +222,16 @@ function parseCliConfig(): CliConfig {
 
   const issueKey = values["issue-key"]?.trim();
   return {
-    repoPath: path.resolve(values.repo ?? process.cwd()),
+    repoPath: assertPathWithinRoots(
+      values.repo ?? process.cwd(),
+      [
+        { dir: process.cwd(), allowEqual: true },
+        { dir: os.homedir(), allowEqual: false },
+        { dir: os.tmpdir(), allowEqual: false }
+      ],
+      "--repo",
+      { mustExist: true }
+    ),
     projectKey: (values.project ?? "arjunalone_night-shift-agents").trim(),
     ...(issueKey ? { issueKey } : {}),
     maxIssues: parsePositiveInt(values["max-issues"], 1, "max-issues"),
@@ -186,11 +257,21 @@ function parseCliConfig(): CliConfig {
       8,
       "tirion-max-requests"
     ),
-    dbPath: path.resolve(
-      values["db-path"] ?? path.join(process.cwd(), "runs", "nightshift-memory.sqlite")
+    dbPath: assertPathWithinRoots(
+      values["db-path"] ?? path.join(process.cwd(), "runs", "nightshift-memory.sqlite"),
+      [
+        { dir: path.join(process.cwd(), "runs"), allowEqual: false },
+        { dir: os.tmpdir(), allowEqual: false }
+      ],
+      "--db-path"
     ),
-    reportDir: path.resolve(
-      values["report-dir"] ?? path.join(process.cwd(), "runs")
+    reportDir: assertPathWithinRoots(
+      values["report-dir"] ?? path.join(process.cwd(), "runs"),
+      [
+        { dir: path.join(process.cwd(), "runs"), allowEqual: true },
+        { dir: os.tmpdir(), allowEqual: false }
+      ],
+      "--report-dir"
     )
   };
 }
@@ -277,11 +358,16 @@ async function fetchOpenSonarIssues(
 }
 
 function detectChecks(repoPath: string): VerificationCheck[] {
-  const pkgPath = path.join(repoPath, "package.json");
-  if (!existsSync(pkgPath)) {
+  const canonicalRepo = resolveCanonicalPath(repoPath);
+  const pkgPath = path.join(canonicalRepo, "package.json");
+  if (!isWithinDirectory(pkgPath, canonicalRepo, false) || !existsSync(pkgPath)) {
     return [];
   }
-  const parsed = JSON.parse(readFileSync(pkgPath, "utf8")) as unknown;
+  const realPkgPath = realpathSync(pkgPath);
+  if (!isWithinDirectory(realPkgPath, canonicalRepo, false)) {
+    throw new Error("Refusing to read package.json outside repository root.");
+  }
+  const parsed = JSON.parse(readFileSync(realPkgPath, "utf8")) as unknown;
   if (!isRecord(parsed) || !isRecord(parsed.scripts)) {
     return [];
   }
@@ -447,7 +533,8 @@ async function runTirionWithFailover(params: {
       timeoutSeconds: params.timeoutSeconds,
       maxModelRequests: params.maxModelRequests,
       providerProfile: route.providerProfile,
-      baseModel: route.baseModel
+      baseModel: route.baseModel,
+      denyTools: ["shell"]
     });
 
     lastResult = result;
@@ -591,8 +678,24 @@ function buildMarkdownReport(
 
 async function main(): Promise<void> {
   const config = parseCliConfig();
-  mkdirSync(config.reportDir, { recursive: true });
-  mkdirSync(path.dirname(config.dbPath), { recursive: true });
+  const safeReportDir = assertPathWithinRoots(
+    config.reportDir,
+    [
+      { dir: path.join(process.cwd(), "runs"), allowEqual: true },
+      { dir: os.tmpdir(), allowEqual: false }
+    ],
+    "reportDir"
+  );
+  const safeDbDir = assertPathWithinRoots(
+    path.dirname(config.dbPath),
+    [
+      { dir: path.join(process.cwd(), "runs"), allowEqual: true },
+      { dir: os.tmpdir(), allowEqual: false }
+    ],
+    "dbDir"
+  );
+  mkdirSync(safeReportDir, { recursive: true });
+  mkdirSync(safeDbDir, { recursive: true });
 
   const runId = `nightshift-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   const logger = new RunLogger(runId, config.reportDir);
@@ -967,8 +1070,17 @@ async function main(): Promise<void> {
   }
 
   const summary = logger.summarize();
-  const reportJsonPath = path.join(config.reportDir, `${runId}-report.json`);
-  const reportMdPath = path.join(config.reportDir, `${runId}-report.md`);
+  if (!/^[a-zA-Z0-9._-]+$/.test(runId)) {
+    throw new Error(`Invalid runId for report output: "${runId}".`);
+  }
+  const reportJsonPath = path.join(safeReportDir, `${runId}-report.json`);
+  const reportMdPath = path.join(safeReportDir, `${runId}-report.md`);
+  if (
+    !isWithinDirectory(reportJsonPath, safeReportDir, false) ||
+    !isWithinDirectory(reportMdPath, safeReportDir, false)
+  ) {
+    throw new Error("Refusing to write run reports outside reportDir.");
+  }
   writeFileSync(
     reportJsonPath,
     `${JSON.stringify({ runId, config, summary, reports, memoryStats: memory.getStats() }, null, 2)}\n`,
