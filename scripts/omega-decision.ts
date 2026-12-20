@@ -3,8 +3,17 @@ import type { SonarIssue } from "./issue-queue.js";
 import type { RepoContext } from "./repo-context.js";
 import {
   createNightShiftRuntime,
-  createTriageAgent
+  createTriageAgent,
+  getAvailableOmegaProviders,
+  resolveOmegaProvider,
+  type OmegaProviderId
 } from "./omega-runtime.js";
+import {
+  classifyLlmError,
+  executeWithRetry,
+  ProviderCircuitBreaker
+} from "./llm-resilience.js";
+import type { RunLogger } from "./run-logger.js";
 
 export type { RepoContext } from "./repo-context.js";
 
@@ -71,6 +80,15 @@ export interface DecisionResult extends OmegaAssessment {
   overrides: string[];
   memoryCount: number;
   modelId?: string;
+  providerId?: string;
+  traceId?: string;
+  latencyMs?: number;
+  attempts?: number;
+  retries?: number;
+  fallbackUsed?: boolean;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  estimatedUsdMicros?: number | null;
 }
 
 const MAX_SNIPPET_CHARS = 6_000;
@@ -410,17 +428,100 @@ function buildEvaluationPrompt(
   ].join("\n");
 }
 
+export interface OmegaDecisionEngineOptions {
+  providers?: OmegaProviderId[];
+  maxRetriesPerProvider?: number;
+  circuitBreaker?: ProviderCircuitBreaker;
+  logger?: RunLogger;
+  runtimeFactory?: (provider: OmegaProviderId) => {
+    runtime: ReturnType<typeof createNightShiftRuntime>["runtime"];
+    agent: ReturnType<typeof createTriageAgent>;
+  };
+}
+
+function readFiniteNumber(
+  obj: Record<string, unknown>,
+  keys: readonly string[]
+): number | null {
+  for (const key of keys) {
+    const value = obj[key];
+    if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+      return value;
+    }
+  }
+  return null;
+}
+
+function extractOmegaUsage(output: unknown): {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  estimatedUsdMicros: number | null;
+} {
+  if (!isRecord(output) || !isRecord(output.usage)) {
+    return { inputTokens: null, outputTokens: null, estimatedUsdMicros: null };
+  }
+  const u = output.usage;
+  const inputTokens = readFiniteNumber(u, ["inputTokens", "promptTokens", "prompt_tokens", "input_tokens"]);
+  const outputTokens = readFiniteNumber(u, ["outputTokens", "completionTokens", "completion_tokens", "output_tokens"]);
+  const rawMicros = readFiniteNumber(u, ["estimatedUsdMicros", "costUsdMicros"]);
+  const rawUsd = readFiniteNumber(u, ["costUsd", "totalCostUsd", "cost"]);
+  const estimatedUsdMicros =
+    rawMicros !== null
+      ? Math.round(rawMicros)
+      : rawUsd !== null
+        ? Math.round(rawUsd * 1_000_000)
+        : null;
+  return { inputTokens, outputTokens, estimatedUsdMicros };
+}
+
 export class OmegaDecisionEngine {
-  private readonly runtime: ReturnType<
-    typeof createNightShiftRuntime
-  >["runtime"];
+  private readonly providerOrder: OmegaProviderId[];
+  private readonly maxRetriesPerProvider: number;
+  private readonly breaker: ProviderCircuitBreaker;
+  private readonly logger: RunLogger | undefined;
+  private readonly runtimeFactory: (provider: OmegaProviderId) => {
+    runtime: ReturnType<typeof createNightShiftRuntime>["runtime"];
+    agent: ReturnType<typeof createTriageAgent>;
+  };
+  private readonly runtimeCache = new Map<
+    OmegaProviderId,
+    {
+      runtime: ReturnType<typeof createNightShiftRuntime>["runtime"];
+      agent: ReturnType<typeof createTriageAgent>;
+    }
+  >();
 
-  private readonly agent: ReturnType<typeof createTriageAgent>;
+  constructor(options: OmegaDecisionEngineOptions = {}) {
+    if (options.providers && options.providers.length > 0) {
+      this.providerOrder = [...options.providers];
+    } else {
+      const preferred = resolveOmegaProvider();
+      const available = getAvailableOmegaProviders();
+      if (available.length === 0) {
+        this.providerOrder = [preferred];
+      } else if (available.includes(preferred)) {
+        this.providerOrder = [preferred, ...available.filter((p) => p !== preferred)];
+      } else {
+        this.providerOrder = available;
+      }
+    }
+    this.maxRetriesPerProvider = options.maxRetriesPerProvider ?? 1;
+    this.breaker = options.circuitBreaker ?? new ProviderCircuitBreaker();
+    this.logger = options.logger;
+    this.runtimeFactory =
+      options.runtimeFactory ??
+      ((provider) => ({
+        runtime: createNightShiftRuntime({ provider }).runtime,
+        agent: createTriageAgent(provider)
+      }));
+  }
 
-  constructor() {
-    const setup = createNightShiftRuntime();
-    this.runtime = setup.runtime;
-    this.agent = createTriageAgent();
+  private getProviderRuntime(provider: OmegaProviderId) {
+    const cached = this.runtimeCache.get(provider);
+    if (cached) return cached;
+    const created = this.runtimeFactory(provider);
+    this.runtimeCache.set(provider, created);
+    return created;
   }
 
   async evaluate(
@@ -432,34 +533,161 @@ export class OmegaDecisionEngine {
     }
 
     const prompt = buildEvaluationPrompt(issue, context);
+    const startedAt = Date.now();
+    let totalAttempts = 0;
+    let totalRetries = 0;
+    let lastError: unknown;
+    let attemptedAny = false;
 
-    const output = await this.runtime.run(this.agent, {
-      input: prompt,
-      sessionId: `triage-${randomUUID()}`,
-      userId: "nightshift",
-      workspaceId: issue.project
-    });
+    for (let i = 0; i < this.providerOrder.length; i += 1) {
+      const provider = this.providerOrder[i]!;
+      const hasNextProvider = i < this.providerOrder.length - 1;
 
-    if (output.stopReason || output.truncated || output.outputTruncation) {
-      throw new Error("Omega did not complete its triage response.");
+      if (this.breaker.isOpen(provider)) {
+        this.logger?.log({
+          stage: "triage",
+          status: "skipped",
+          projectKey: issue.project,
+          issueKey: issue.key,
+          provider,
+          message: `Skipped ${provider}: circuit breaker open for ${Math.ceil(this.breaker.remainingMs(provider) / 1000)}s.`
+        });
+        continue;
+      }
+
+      const fallbackUsed = attemptedAny;
+      attemptedAny = true;
+      const providerStartedAt = Date.now();
+      const { runtime, agent } = this.getProviderRuntime(provider);
+      let attemptsForProvider = 0;
+
+      try {
+        const retryResult = await executeWithRetry(
+          async () => {
+            attemptsForProvider += 1;
+            const output = await runtime.run(agent, {
+              input: prompt,
+              sessionId: `triage-${randomUUID()}`,
+              userId: "nightshift",
+              workspaceId: issue.project
+            });
+            if (output.decline) {
+              throw new Error("Omega provider declined the triage request.");
+            }
+            if (output.stopReason || output.truncated || output.outputTruncation) {
+              throw new Error("Omega did not complete its triage response.");
+            }
+            if (typeof output.content !== "string") {
+              throw new Error("Omega returned unexpected non-text output.");
+            }
+            return output;
+          },
+          {
+            maxRetries: this.maxRetriesPerProvider,
+            onRetry: ({ attempt, delayMs, classification }) => {
+              this.logger?.log({
+                stage: "triage",
+                status: "retry",
+                projectKey: issue.project,
+                issueKey: issue.key,
+                provider,
+                attempt,
+                errorClass: classification.errorClass,
+                message: `Retrying ${provider} in ${delayMs}ms: ${classification.message}`
+              });
+            }
+          }
+        );
+
+        totalAttempts += attemptsForProvider;
+        totalRetries += Math.max(0, attemptsForProvider - 1);
+
+        const output = retryResult.value;
+        const assessment = parseOmegaAssessment(output.content as string);
+        const result = applyDecisionPolicy(
+          issue,
+          assessment,
+          context?.policy,
+          context?.memory?.length ?? 0
+        );
+
+        const usage = extractOmegaUsage(output);
+        const modelId = output.modelSelection?.effective;
+        if (modelId !== undefined) result.modelId = modelId;
+        result.providerId = provider;
+        result.traceId = output.traceId;
+        result.latencyMs = Math.max(0, Date.now() - startedAt);
+        result.attempts = totalAttempts;
+        result.retries = totalRetries;
+        result.fallbackUsed = fallbackUsed;
+        result.inputTokens = usage.inputTokens;
+        result.outputTokens = usage.outputTokens;
+        result.estimatedUsdMicros = usage.estimatedUsdMicros;
+
+        this.logger?.log({
+          stage: "triage",
+          status: result.decision === "FIX" ? "ok" : result.decision === "DEFER" ? "deferred" : "skipped",
+          projectKey: issue.project,
+          issueKey: issue.key,
+          provider,
+          ...(modelId !== undefined ? { model: modelId } : {}),
+          durationMs: result.latencyMs,
+          attempt: totalAttempts,
+          usage,
+          message: `Decision=${result.decision} confidence=${result.confidence} traceId=${output.traceId} overrides=${result.overrides.length}`
+        });
+
+        return result;
+      } catch (error) {
+        totalAttempts += attemptsForProvider;
+        totalRetries += Math.max(0, attemptsForProvider - 1);
+        lastError = error;
+        const classification = classifyLlmError(error);
+
+        if (classification.errorClass === "daily_quota_exhausted") {
+          this.breaker.tripUntilNextUtcMidnight(provider);
+        } else if (classification.shouldFallback) {
+          const cooldownMs = classification.errorClass === "timeout" ? 30_000 : 60_000;
+          this.breaker.tripForMs(provider, cooldownMs);
+        }
+
+        const status =
+          classification.errorClass === "daily_quota_exhausted" ||
+          classification.errorClass === "rate_limited_transient"
+            ? "rate_limited"
+            : classification.errorClass === "timeout"
+              ? "timeout"
+              : "failed";
+
+        this.logger?.log({
+          stage: "triage",
+          status,
+          projectKey: issue.project,
+          issueKey: issue.key,
+          provider,
+          durationMs: Math.max(0, Date.now() - providerStartedAt),
+          attempt: totalAttempts,
+          errorClass: classification.errorClass,
+          message: classification.message
+        });
+
+        if (!classification.shouldFallback || !hasNextProvider) {
+          throw error;
+        }
+
+        this.logger?.log({
+          stage: "triage",
+          status: "fallback",
+          projectKey: issue.project,
+          issueKey: issue.key,
+          provider,
+          message: `Falling back from ${provider} to ${this.providerOrder[i + 1]} (${classification.errorClass}).`
+        });
+      }
     }
 
-    if (typeof output.content !== "string") {
-      throw new Error("Omega returned unexpected non-text output.");
-    }
-
-    const assessment = parseOmegaAssessment(output.content);
-    const result = applyDecisionPolicy(
-      issue,
-      assessment,
-      context?.policy,
-      context?.memory?.length ?? 0
-    );
-
-    if (output.modelSelection?.effective !== undefined) {
-      result.modelId = output.modelSelection.effective;
-    }
-
-    return result;
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("All configured Omega providers are unavailable or circuit-broken.");
   }
 }

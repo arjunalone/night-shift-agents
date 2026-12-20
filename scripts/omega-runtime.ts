@@ -11,34 +11,101 @@ import agentJson from "../omega.agent.json" with { type: "json" };
 import { nightShiftTools } from "../tools.js";
 import { scaffoldSkills } from "../skills.js";
 
+export type OmegaProviderId = "openrouter" | "gemini";
+
+export interface NightShiftRuntimeOptions {
+  provider?: OmegaProviderId;
+  model?: string;
+  timeoutMs?: number;
+}
+
 const baseAgent = agentJson as AgentSpec;
 
-export function createNightShiftRuntime() {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+const DEFAULT_TIMEOUT_MS = 120_000;
+const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
+export function resolveOmegaProvider(
+  explicit?: OmegaProviderId
+): OmegaProviderId {
+  const raw = (explicit ?? process.env.OMEGA_PROVIDER ?? "openrouter")
+    .trim()
+    .toLowerCase();
+  if (raw === "openrouter" || raw === "gemini") {
+    return raw;
+  }
+  throw new Error(
+    `Unsupported OMEGA_PROVIDER "${raw}". Use "openrouter" or "gemini".`
+  );
+}
+
+export function getAvailableOmegaProviders(): OmegaProviderId[] {
+  const available: OmegaProviderId[] = [];
+  if ((process.env.OPENROUTER_API_KEY ?? "").trim()) {
+    available.push("openrouter");
+  }
+  if ((process.env.GEMINI_API_KEY ?? "").trim()) {
+    available.push("gemini");
+  }
+  return available;
+}
+
+function buildProviderConfig(
+  provider: OmegaProviderId,
+  explicitModel?: string,
+  timeoutMs = DEFAULT_TIMEOUT_MS
+) {
+  if (provider === "gemini") {
+    const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY is missing.");
+    }
+    const model =
+      explicitModel?.trim() ||
+      process.env.GEMINI_MODEL?.trim() ||
+      DEFAULT_GEMINI_MODEL;
+    return createOpenAIAdaptiveProvider({
+      id: "gemini",
+      model,
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+      apiKey,
+      apiMode: "chat",
+      timeoutMs
+    });
+  }
+
+  const apiKey = (process.env.OPENROUTER_API_KEY ?? "").trim();
   if (!apiKey) {
     throw new Error("OPENROUTER_API_KEY is missing.");
   }
+  const model =
+    explicitModel?.trim() ||
+    process.env.OPENROUTER_MODEL?.trim() ||
+    DEFAULT_OPENROUTER_MODEL;
+  return createOpenAIAdaptiveProvider({
+    id: "openrouter",
+    model,
+    baseUrl: "https://openrouter.ai/api/v1",
+    apiKey,
+    apiMode: "chat",
+    timeoutMs
+  });
+}
 
+export function createNightShiftRuntime(
+  options: NightShiftRuntimeOptions = {}
+) {
+  const provider = resolveOmegaProvider(options.provider);
   const providers = new ProviderRegistry().register(
-    createOpenAIAdaptiveProvider({
-      id: "openrouter",
-      model: "openrouter/free",
-      baseUrl: "https://openrouter.ai/api/v1",
-      apiKey,
-      apiMode: "chat",
-      timeoutMs: 120000
-    })
+    buildProviderConfig(provider, options.model, options.timeoutMs)
   );
 
   const tools = new ToolRegistry();
-
   for (const registeredTool of nightShiftTools) {
     tools.register(registeredTool);
   }
 
   const skills = new SkillRegistry();
-
   for (const skill of scaffoldSkills) {
     skills.register(skill);
   }
@@ -51,16 +118,20 @@ export function createNightShiftRuntime() {
 
   return {
     runtime,
-    baseAgent
+    baseAgent,
+    provider
   };
 }
 
-export function createTriageAgent(): AgentSpec {
+export function createTriageAgent(
+  provider?: OmegaProviderId
+): AgentSpec {
+  const model = resolveOmegaProvider(provider);
   return {
     id: "nightshift-omega-triage",
     name: "NightShift Omega Triage",
     description: "Risk-aware autonomous software issue evaluation.",
-    model: baseAgent.model,
+    model,
     modalities: ["text"],
     temperature: 0.1,
     outputTruncation: 4000,

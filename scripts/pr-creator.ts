@@ -67,17 +67,51 @@ function buildGhEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
+const DEFAULT_CMD_TIMEOUT_MS = 60_000;
+const NETWORK_CMD_TIMEOUT_MS = 120_000;
+
+const DIFF_SECRET_RULES: readonly { name: string; pattern: RegExp }[] = [
+  { name: "github_token", pattern: /gh[pousr]_[A-Za-z0-9]{20,}/ },
+  { name: "openrouter_key", pattern: /sk-or-v1-[A-Za-z0-9]{16,}/ },
+  { name: "google_api_key", pattern: /AIza[0-9A-Za-z_-]{30,}/ },
+  { name: "sonar_token", pattern: /sq[pu]_[a-fA-F0-9]{20,}/ },
+  { name: "aws_access_key", pattern: /AKIA[0-9A-Z]{16}/ },
+  { name: "private_key_block", pattern: /-----BEGIN [A-Z ]{1,32}PRIVATE KEY-----/ }
+];
+
+function scanDiffForSecrets(diffText: string): { file: string; rule: string }[] {
+  const hits: { file: string; rule: string }[] = [];
+  let currentFile = "unknown";
+  for (const line of diffText.split(/\r?\n/)) {
+    if (line.startsWith("+++ b/")) {
+      currentFile = line.slice(6);
+      continue;
+    }
+    if (!line.startsWith("+") || line.startsWith("+++")) {
+      continue;
+    }
+    for (const rule of DIFF_SECRET_RULES) {
+      if (rule.pattern.test(line)) {
+        hits.push({ file: currentFile, rule: rule.name });
+      }
+    }
+  }
+  return hits;
+}
+
 async function runCmd(
   command: string,
   args: string[],
   cwd: string,
-  env?: NodeJS.ProcessEnv
+  env?: NodeJS.ProcessEnv,
+  timeoutMs = DEFAULT_CMD_TIMEOUT_MS
 ): Promise<string> {
   const { stdout } = await execFileAsync(command, args, {
     cwd,
     env: env ?? buildGhEnv(),
     encoding: "utf8",
-    maxBuffer: 4 * 1024 * 1024
+    maxBuffer: 4 * 1024 * 1024,
+    timeout: timeoutMs
   });
   return stdout;
 }
@@ -273,10 +307,18 @@ export async function createDraftPullRequest(
     );
   }
 
+  const stagedDiff = await runCmd("git", ["diff", "--cached", "--unified=0", "--no-color"], cwd);
+  const secretHits = scanDiffForSecrets(stagedDiff);
+  if (secretHits.length > 0) {
+    await runCmd("git", ["reset", "HEAD", "--", ...stagedFiles], cwd);
+    const details = secretHits.map((h) => `${h.file} (${h.rule})`).join(", ");
+    throw new Error(`Blocked commit due to potential secret pattern(s): ${details}`);
+  }
+
   await runCmd("git", ["commit", "-m", buildCommitMessage(options.issue)], cwd);
   const commitSha = (await runCmd("git", ["rev-parse", "HEAD"], cwd)).trim();
 
-  await runCmd("git", ["push", "-u", "origin", branch], cwd);
+  await runCmd("git", ["push", "-u", "origin", branch], cwd, undefined, NETWORK_CMD_TIMEOUT_MS);
 
   const title = buildPrTitle(options.issue);
   const body = buildPrBody(
@@ -302,7 +344,9 @@ export async function createDraftPullRequest(
         "--body",
         body
       ],
-      cwd
+      cwd,
+      undefined,
+      NETWORK_CMD_TIMEOUT_MS
     )
   ).trim();
 
