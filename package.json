@@ -9,7 +9,9 @@
     "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",
     "framework": "omega framework check .omega/framework/*/omega.framework.json --json",
     "check:scaffold": "tsx scripts/check-scaffold.ts",
-    "prepack": "npm run check:scaffold"
+    "prepack": "npm run check:scaffold",
+    "test": "node --import tsx --test scripts/test-decision-memory.ts scripts/test-issue-queue.ts scripts/test-job-store.ts scripts/test-repo-context.ts scripts/test-triage-with-memory.ts scripts/test-verifier.ts scripts/test-worktree-manager.ts",
+    "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\" && node --import tsx --test --experimental-test-coverage --test-coverage-exclude='*.json' --test-coverage-exclude='scripts/test-*.ts' --test-coverage-exclude='scripts/smoke-*.ts' --test-coverage-exclude='scripts/dryrun-*.ts' --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info scripts/test-decision-memory.ts scripts/test-issue-queue.ts scripts/test-job-store.ts scripts/test-repo-context.ts scripts/test-triage-with-memory.ts scripts/test-verifier.ts scripts/test-worktree-manager.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",

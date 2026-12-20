@@ -12,3 +12,4 @@ dist/
 *.sqlite-shm
 *.db
 runs/
+coverage/

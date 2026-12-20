@@ -5,6 +5,8 @@ export interface TirionRunOptions {
   prompt: string;
   timeoutSeconds?: number;
   maxModelRequests?: number;
+  providerProfile?: string;
+  baseModel?: string;
 }
 
 export interface TirionResult {
@@ -94,6 +96,12 @@ export async function runTirion(
   const startedAt = Date.now();
   const timeoutSeconds = options.timeoutSeconds ?? 300;
   const maxModelRequests = options.maxModelRequests ?? 10;
+  const providerProfile = (options.providerProfile ?? process.env.TIRION_BUILD_PROVIDER_PROFILE ?? "openrouter").trim();
+  const baseModel = (options.baseModel ?? process.env.TIRION_BUILD_BASE_MODEL ?? "openrouter/free").trim();
+
+  if (!providerProfile || !baseModel) {
+    throw new Error("providerProfile and baseModel cannot be empty.");
+  }
 
   if (!options.prompt.trim()) {
     throw new Error("Tirion prompt cannot be empty.");
@@ -109,8 +117,8 @@ export async function runTirion(
 
   const args = [
     "--mode", "build",
-    "--build-provider-profile", "openrouter",
-    "--build-base-model", "openrouter/free",
+    "--build-provider-profile", providerProfile,
+    "--build-base-model", baseModel,
     "--access", "workspace",
     "--shell-sandbox", "required",
     "--prompt-permission-mode", "fail-on-ask",

@@ -34,6 +34,9 @@ jobs:
       - name: Run TypeScript typecheck
         run: npm run typecheck
 
+      - name: Run offline tests with LCOV coverage
+        run: npm run test:coverage
+
       - name: Run SonarQube Cloud scan
         uses: SonarSource/sonarqube-scan-action@v5
         env:
