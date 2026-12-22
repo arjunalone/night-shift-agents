@@ -1,0 +1,149 @@
+{
+  "runId": "nightshift-2026-12-20T13-55-25-826Z",
+  "config": {
+    "repoPath": "/home/arjun/night-shift-agents",
+    "projectKey": "arjunalone_night-shift-agents",
+    "issueKey": "AaKPqlXBgDY9Fuzk-jsy",
+    "maxIssues": 1,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": false,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "google",
+        "baseModel": "gemini-3.5-flash"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      },
+      {
+        "providerProfile": "google",
+        "baseModel": "gemini-3.5-flash-lite"
+      },
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 12,
+    "byStatus": {
+      "ok": 8,
+      "timeout": 1,
+      "fallback": 2,
+      "rate_limited": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 669,
+        "avgMs": 669,
+        "maxMs": 669
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 805,
+        "avgMs": 805,
+        "maxMs": 805
+      },
+      "triage": {
+        "count": 1,
+        "totalMs": 3812,
+        "avgMs": 3812,
+        "maxMs": 3812
+      },
+      "worktree": {
+        "count": 1,
+        "totalMs": 53,
+        "avgMs": 53,
+        "maxMs": 53
+      },
+      "tirion": {
+        "count": 3,
+        "totalMs": 258088,
+        "avgMs": 86029,
+        "maxMs": 242124
+      },
+      "verify": {
+        "count": 1,
+        "totalMs": 7384,
+        "avgMs": 7384,
+        "maxMs": 7384
+      },
+      "pr": {
+        "count": 1,
+        "totalMs": 8333,
+        "avgMs": 8333,
+        "maxMs": 8333
+      },
+      "sonar": {
+        "count": 1,
+        "totalMs": 77490,
+        "avgMs": 77490,
+        "maxMs": 77490
+      }
+    },
+    "retries": 0,
+    "fallbacks": 2,
+    "rateLimits": 1,
+    "timeouts": 1,
+    "toolCalls": 4,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": 1,
+    "inputTokensKnown": 35079,
+    "outputTokensKnown": 463,
+    "estimatedUsdMicrosKnown": 8316,
+    "eventsWithUnknownUsage": 2,
+    "eventsWithUnknownCost": 3
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPqlXBgDY9Fuzk-jsy",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/worktree-manager.ts",
+      "line": 41,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 87,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 3812,
+      "triageFallbackUsed": false,
+      "predictionId": 7,
+      "stageOutcome": "LOCAL_VERIFICATION_PASSED_NOT_IN_SCOPE",
+      "note": "Quality Gate OK on pull_request \"2\" (originalIssueState=NOT_IN_SCOPE, issueConfirmedFixed=false).",
+      "tirionProvider": "google",
+      "tirionModel": "gemini-3.5-flash-lite",
+      "tirionDurationMs": 12526,
+      "changedFiles": [
+        "scripts/worktree-manager.ts"
+      ],
+      "verificationPassed": true,
+      "prUrl": "https://github.com/arjunalone/night-shift-agents/pull/2",
+      "prNumber": 2,
+      "sonarStatus": "NOT_IN_SCOPE",
+      "sonarGate": "OK"
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 7,
+    "completedOutcomes": 7,
+    "verifiedFixes": 1,
+    "failures": 3,
+    "fixSuccessRate": 1,
+    "calibrationMae": 0.09999999999999998
+  }
+}

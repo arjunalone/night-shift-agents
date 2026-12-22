@@ -1,0 +1,102 @@
+{
+  "runId": "nightshift-2026-12-20T13-33-21-933Z",
+  "config": {
+    "repoPath": "/home/arjun/night-shift-agents",
+    "projectKey": "arjunalone_night-shift-agents",
+    "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+    "maxIssues": 1,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": false,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "google",
+        "baseModel": "gemini-3.5-flash-lite"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      },
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 3,
+    "byStatus": {
+      "ok": 2,
+      "skipped": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 1305,
+        "avgMs": 1305,
+        "maxMs": 1305
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 1720,
+        "avgMs": 1720,
+        "maxMs": 1720
+      },
+      "triage": {
+        "count": 1,
+        "totalMs": 2862,
+        "avgMs": 2862,
+        "maxMs": 2862
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 1726,
+    "outputTokensKnown": 206,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 1
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/repo-context.ts",
+      "line": 176,
+      "triageDecision": "SKIP",
+      "requestedDecision": "SKIP",
+      "confidence": 0.85,
+      "priorityScore": 73,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 2862,
+      "triageFallbackUsed": false,
+      "predictionId": 5,
+      "stageOutcome": "SKIPPED",
+      "note": "The regular expression /#.*$/gm in stripHashComments matches a hash character followed by any characters until the end of the line. Given the simplicity of the pattern and context (stripping comments in config files or similar inputs), the risk of catastrophic backtracking is extremely low or nonexistent, making this a false positive or low-value code smell. Furthermore, historical execution context for this rule on this repository indicates previous failures or lack of safe applicability."
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 5,
+    "completedOutcomes": 4,
+    "verifiedFixes": 0,
+    "failures": 2,
+    "fixSuccessRate": null,
+    "calibrationMae": null
+  }
+}

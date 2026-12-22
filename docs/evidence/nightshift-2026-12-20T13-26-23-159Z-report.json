@@ -1,0 +1,117 @@
+{
+  "runId": "nightshift-2026-12-20T13-26-23-159Z",
+  "config": {
+    "repoPath": "/home/arjun/night-shift-agents",
+    "projectKey": "arjunalone_night-shift-agents",
+    "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+    "maxIssues": 1,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": false,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "google",
+        "baseModel": "gemini-3.5-flash-lite"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      },
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 5,
+    "byStatus": {
+      "ok": 4,
+      "failed": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 1789,
+        "avgMs": 1789,
+        "maxMs": 1789
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 5403,
+        "avgMs": 5403,
+        "maxMs": 5403
+      },
+      "triage": {
+        "count": 1,
+        "totalMs": 3585,
+        "avgMs": 3585,
+        "maxMs": 3585
+      },
+      "worktree": {
+        "count": 1,
+        "totalMs": 94,
+        "avgMs": 94,
+        "maxMs": 94
+      },
+      "tirion": {
+        "count": 1,
+        "totalMs": 12343,
+        "avgMs": 12343,
+        "maxMs": 12343
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 2,
+    "toolErrors": 1,
+    "toolDenials": 2,
+    "toolSuccessRate": 0,
+    "inputTokensKnown": 1614,
+    "outputTokensKnown": 214,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 1,
+    "eventsWithUnknownCost": 2
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/repo-context.ts",
+      "line": 176,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.9,
+      "priorityScore": 83,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 3585,
+      "triageFallbackUsed": false,
+      "predictionId": 3,
+      "stageOutcome": "EXECUTION_FAILED",
+      "note": "Permission denials occurred or were not reported.\nTool errors occurred or were not reported.\nwarning: ~/nightshift-worktrees/night-shift-agents-aakpqlvygdy9fuzk-jsv-a4774698 was deleted and recreated as a checkout of the same repository; it continues workspace fefdaeb41c34e41a82092d9fdd2a08d0 and its sessions, workspace fefdaeb41c34e41a82092d9fdd2a08d0, path ~/nightshift-worktrees/night-shift-agents-aakpqlvygdy9fuzk-jsv-a4774698\ntirion: session sess_6586d23648449a83\ntool: read_slice, scripts/repo-context.ts\ntool: shell, npm test\ntool: shell, npm test, failed: exit 1\npermission: shell, denied under fail-on-ask: Network access needs your approval\npermission: denied once: the selected --prompt-permission-mode denied this request; choose allow-and-record or auto-approve-ask to allow eligible requests; the permission was applied\ntirion: failed after 10s, 2 tool calls, 1 failed, 1 file, gemini-3.5-flash-lite, 41,867 input and 104 output tokens, $0.01, session sess_6586d23648449a83\nerror: non-interactive prompt requested permission; rerun with --prompt-permission-mode auto-approve-ask to answer every Ask in this run with Allow/Once, or settle this call durably by adding its rule to your User or Local settings: `[permissions]` `allow = [\"NetCommand(npm install *)\"]`",
+      "tirionProvider": "google",
+      "tirionModel": "gemini-3.5-flash-lite",
+      "tirionDurationMs": 12343
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 3,
+    "completedOutcomes": 3,
+    "verifiedFixes": 0,
+    "failures": 2,
+    "fixSuccessRate": null,
+    "calibrationMae": null
+  }
+}

@@ -449,12 +449,22 @@ function buildEvaluationPrompt(
   ].join("\n");
 }
 
+export interface OmegaModelRoute {
+  provider: OmegaProviderId;
+  model?: string;
+}
+
+function routeKey(route: OmegaModelRoute): string {
+  return route.model ? `${route.provider}:${route.model}` : route.provider;
+}
+
 export interface OmegaDecisionEngineOptions {
   providers?: OmegaProviderId[];
+  modelRoutes?: OmegaModelRoute[];
   maxRetriesPerProvider?: number;
   circuitBreaker?: ProviderCircuitBreaker;
   logger?: RunLogger;
-  runtimeFactory?: (provider: OmegaProviderId) => {
+  runtimeFactory?: (provider: OmegaProviderId, model?: string) => {
     runtime: ReturnType<typeof createNightShiftRuntime>["runtime"];
     agent: ReturnType<typeof createTriageAgent>;
   };
@@ -496,16 +506,16 @@ function extractOmegaUsage(output: unknown): {
 }
 
 export class OmegaDecisionEngine {
-  private readonly providerOrder: OmegaProviderId[];
+  private readonly routeOrder: OmegaModelRoute[];
   private readonly maxRetriesPerProvider: number;
   private readonly breaker: ProviderCircuitBreaker;
   private readonly logger: RunLogger | undefined;
-  private readonly runtimeFactory: (provider: OmegaProviderId) => {
+  private readonly runtimeFactory: (provider: OmegaProviderId, model?: string) => {
     runtime: ReturnType<typeof createNightShiftRuntime>["runtime"];
     agent: ReturnType<typeof createTriageAgent>;
   };
   private readonly runtimeCache = new Map<
-    OmegaProviderId,
+    string,
     {
       runtime: ReturnType<typeof createNightShiftRuntime>["runtime"];
       agent: ReturnType<typeof createTriageAgent>;
@@ -513,35 +523,42 @@ export class OmegaDecisionEngine {
   >();
 
   constructor(options: OmegaDecisionEngineOptions = {}) {
-    if (options.providers && options.providers.length > 0) {
-      this.providerOrder = [...options.providers];
+    if (options.modelRoutes && options.modelRoutes.length > 0) {
+      this.routeOrder = [...options.modelRoutes];
+    } else if (options.providers && options.providers.length > 0) {
+      this.routeOrder = options.providers.map((provider) => ({ provider }));
     } else {
       const preferred = resolveOmegaProvider();
       const available = getAvailableOmegaProviders();
-      if (available.length === 0) {
-        this.providerOrder = [preferred];
-      } else if (available.includes(preferred)) {
-        this.providerOrder = [preferred, ...available.filter((p) => p !== preferred)];
-      } else {
-        this.providerOrder = available;
-      }
+      const ordered = available.length === 0
+        ? [preferred]
+        : available.includes(preferred)
+          ? [preferred, ...available.filter((p) => p !== preferred)]
+          : available;
+      const defaultGeminiModels = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+      this.routeOrder = ordered.flatMap((provider): OmegaModelRoute[] =>
+        provider === "gemini"
+          ? defaultGeminiModels.map((model): OmegaModelRoute => ({ provider, model }))
+          : [{ provider }]
+      );
     }
     this.maxRetriesPerProvider = options.maxRetriesPerProvider ?? 1;
     this.breaker = options.circuitBreaker ?? new ProviderCircuitBreaker();
     this.logger = options.logger;
     this.runtimeFactory =
       options.runtimeFactory ??
-      ((provider) => ({
-        runtime: createNightShiftRuntime({ provider }).runtime,
+      ((provider, model) => ({
+        runtime: createNightShiftRuntime({ provider, ...(model ? { model } : {}) }).runtime,
         agent: createTriageAgent(provider)
       }));
   }
 
-  private getProviderRuntime(provider: OmegaProviderId) {
-    const cached = this.runtimeCache.get(provider);
+  private getProviderRuntime(route: OmegaModelRoute) {
+    const key = routeKey(route);
+    const cached = this.runtimeCache.get(key);
     if (cached) return cached;
-    const created = this.runtimeFactory(provider);
-    this.runtimeCache.set(provider, created);
+    const created = this.runtimeFactory(route.provider, route.model);
+    this.runtimeCache.set(key, created);
     return created;
   }
 
@@ -560,18 +577,21 @@ export class OmegaDecisionEngine {
     let lastError: unknown;
     let attemptedAny = false;
 
-    for (let i = 0; i < this.providerOrder.length; i += 1) {
-      const provider = this.providerOrder[i]!;
-      const hasNextProvider = i < this.providerOrder.length - 1;
+    for (let i = 0; i < this.routeOrder.length; i += 1) {
+      const route = this.routeOrder[i]!;
+      const provider = route.provider;
+      const breakerKey = routeKey(route);
+      const hasNextProvider = i < this.routeOrder.length - 1;
 
-      if (this.breaker.isOpen(provider)) {
+      if (this.breaker.isOpen(breakerKey)) {
         this.logger?.log({
           stage: "triage",
           status: "skipped",
           projectKey: issue.project,
           issueKey: issue.key,
           provider,
-          message: `Skipped ${provider}: circuit breaker open for ${Math.ceil(this.breaker.remainingMs(provider) / 1000)}s.`
+          ...(route.model ? { model: route.model } : {}),
+          message: `Skipped ${breakerKey}: circuit breaker open for ${Math.ceil(this.breaker.remainingMs(breakerKey) / 1000)}s.`
         });
         continue;
       }
@@ -579,7 +599,7 @@ export class OmegaDecisionEngine {
       const fallbackUsed = attemptedAny;
       attemptedAny = true;
       const providerStartedAt = Date.now();
-      const { runtime, agent } = this.getProviderRuntime(provider);
+      const { runtime, agent } = this.getProviderRuntime(route);
       let attemptsForProvider = 0;
 
       try {
@@ -667,10 +687,10 @@ export class OmegaDecisionEngine {
         const classification = classifyLlmError(error);
 
         if (classification.errorClass === "daily_quota_exhausted") {
-          this.breaker.tripUntilNextUtcMidnight(provider);
+          this.breaker.tripUntilNextUtcMidnight(breakerKey);
         } else if (classification.shouldFallback && classification.errorClass !== "invalid_output") {
           const cooldownMs = classification.errorClass === "timeout" ? 30_000 : 60_000;
-          this.breaker.tripForMs(provider, cooldownMs);
+          this.breaker.tripForMs(breakerKey, cooldownMs);
         }
 
         const status =
@@ -703,7 +723,7 @@ export class OmegaDecisionEngine {
           projectKey: issue.project,
           issueKey: issue.key,
           provider,
-          message: `Falling back from ${provider} to ${this.providerOrder[i + 1]} (${classification.errorClass}).`
+          message: `Falling back from ${breakerKey} to ${routeKey(this.routeOrder[i + 1]!)} (${classification.errorClass}).`
         });
       }
     }

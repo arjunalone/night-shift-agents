@@ -1,0 +1,118 @@
+{
+  "runId": "nightshift-2026-12-20T13-50-10-803Z",
+  "config": {
+    "repoPath": "/home/arjun/night-shift-agents",
+    "projectKey": "arjunalone_night-shift-agents",
+    "issueKey": "AaKPqlXBgDY9Fuzk-jsy",
+    "maxIssues": 1,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": false,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "google",
+        "baseModel": "gemini-3.5-flash-lite"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      },
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 7,
+    "byStatus": {
+      "ok": 4,
+      "failed": 2,
+      "fallback": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 162,
+        "avgMs": 162,
+        "maxMs": 162
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 1022,
+        "avgMs": 1022,
+        "maxMs": 1022
+      },
+      "triage": {
+        "count": 2,
+        "totalMs": 16949,
+        "avgMs": 8475,
+        "maxMs": 14117
+      },
+      "worktree": {
+        "count": 1,
+        "totalMs": 55,
+        "avgMs": 55,
+        "maxMs": 55
+      },
+      "tirion": {
+        "count": 1,
+        "totalMs": 45555,
+        "avgMs": 45555,
+        "maxMs": 45555
+      }
+    },
+    "retries": 0,
+    "fallbacks": 1,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 8,
+    "toolErrors": 3,
+    "toolDenials": 0,
+    "toolSuccessRate": 0.625,
+    "inputTokensKnown": 108277,
+    "outputTokensKnown": 870,
+    "estimatedUsdMicrosKnown": 15440,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 1
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPqlXBgDY9Fuzk-jsy",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/worktree-manager.ts",
+      "line": 41,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.85,
+      "priorityScore": 77,
+      "overrides": [],
+      "triageProvider": "openrouter",
+      "triageLatencyMs": 14117,
+      "triageFallbackUsed": true,
+      "predictionId": 6,
+      "stageOutcome": "EXECUTION_FAILED",
+      "note": "Tool errors occurred or were not reported.\ntirion: session sess_fbbecb14fc8ef9e0\ntool: read_slice, scripts/worktree-manager.ts\ntool: apply_patch, scripts/worktree-manager.ts\ntool: apply_patch, scripts/worktree-manager.ts, failed: invalid tool arguments: apply_patch: unknown field `then_url` (did you mean `then_run`?), expected one of `operations`, `impact_paths`, `plan_id`, `dry_run`, `confirm_outside_plan`, `then_run`\ntool: apply_patch, scripts/worktree-manager.ts\ntool: apply_patch, scripts/worktree-manager.ts\ntool: apply_patch, scripts/worktree-manager.ts, failed: search text was not found\ntool: read_slice, scripts/worktree-manager.ts\ntool: apply_patch, scripts/worktree-manager.ts\ntool: read_slice, scripts/worktree-manager.ts\ntool: shell, npm test\ntool: shell, npm test, failed: exit 1\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: incomplete after 44s, 8 tool calls, 1 failed, 1 file, gemini-3.5-flash-lite, 109,431 input and 641 output tokens, $0.02, session sess_fbbecb14fc8ef9e0\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 8 model requests available for this turn · last shell failure: exit 1, continue it in the session with `tirion --resume sess_fbbecb14fc8ef9e0`",
+      "tirionProvider": "google",
+      "tirionModel": "gemini-3.5-flash-lite",
+      "tirionDurationMs": 45555
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 6,
+    "completedOutcomes": 6,
+    "verifiedFixes": 1,
+    "failures": 3,
+    "fixSuccessRate": 1,
+    "calibrationMae": 0.09999999999999998
+  }
+}

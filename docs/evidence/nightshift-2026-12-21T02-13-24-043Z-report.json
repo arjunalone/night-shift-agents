@@ -1,0 +1,225 @@
+{
+  "runId": "nightshift-2026-12-21T02-13-24-043Z",
+  "config": {
+    "repoPath": "/home/arjun/nightshift-targets/hookrelay",
+    "projectKey": "arjunalone_hookrelay",
+    "maxIssues": 8,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": true,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 10,
+    "byStatus": {
+      "ok": 2,
+      "deferred": 8
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 551,
+        "avgMs": 551,
+        "maxMs": 551
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 546,
+        "avgMs": 546,
+        "maxMs": 546
+      },
+      "triage": {
+        "count": 8,
+        "totalMs": 34643,
+        "avgMs": 4330,
+        "maxMs": 4876
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 9002,
+    "outputTokensKnown": 1510,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 8
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPMQeHi3wRhyAg_oLk",
+      "rule": "docker:S6471",
+      "severity": "MINOR",
+      "component": "arjunalone_hookrelay:api/Dockerfile",
+      "line": 1,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.4,
+      "priorityScore": 49,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 4632,
+      "triageFallbackUsed": false,
+      "predictionId": 8,
+      "stageOutcome": "DEFERRED",
+      "note": "Running containers as root is a common security best practice warning in Dockerfiles, but changing the default user to a non-privileged user in a standard Python image requires adding a user/group, updating file permissions, and could break application startup, entrypoint scripts, or file writes. Due to potential regression risks with file permissions and container runtime requirements, security-sensitive container hardening changes are deferred."
+    },
+    {
+      "issueKey": "AaKPMQeHi3wRhyAg_oLl",
+      "rule": "docker:S8541",
+      "severity": "MAJOR",
+      "component": "arjunalone_hookrelay:api/Dockerfile",
+      "line": 6,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.4,
+      "priorityScore": 49,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 4575,
+      "triageFallbackUsed": false,
+      "predictionId": 9,
+      "stageOutcome": "DEFERRED",
+      "note": "The issue warns about omitting '--only-binary :all:' with pip install inside a Dockerfile. Adding this flag can break builds if any dependencies require compiling C extensions or lack pre-compiled binary wheels for python:3.10-slim. Since verifying pip install compatibility requires knowing all requirements and testing external package availability, this change carries a moderate regression risk and cannot be safely verified purely statically."
+    },
+    {
+      "issueKey": "AaKPMQeHi3wRhyAg_oLm",
+      "rule": "docker:S8544",
+      "severity": "MAJOR",
+      "component": "arjunalone_hookrelay:api/Dockerfile",
+      "line": 6,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.4,
+      "priorityScore": 51,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 4876,
+      "triageFallbackUsed": false,
+      "predictionId": 10,
+      "stageOutcome": "DEFERRED",
+      "note": "The issue involves unpinned dependencies in a Dockerfile (pip install without version pinning). Fixing this requires modifying requirements.txt or the pip install command to lock versions, which can impact dependency resolution, introduce security-sensitive changes regarding package versions, and potentially break the build if not thoroughly tested. Per instructions, security-sensitive or dependency-locking changes requiring broader context should be deferred."
+    },
+    {
+      "issueKey": "AaKPMQeFi3wRhyAg_oLj",
+      "rule": "python:S4502",
+      "severity": "CRITICAL",
+      "component": "arjunalone_hookrelay:api/app.py",
+      "line": 23,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.2,
+      "priorityScore": 51,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 4167,
+      "triageFallbackUsed": false,
+      "predictionId": 11,
+      "stageOutcome": "DEFERRED",
+      "note": "The rule python:S4502 flags applications for disabling CSRF protection. However, api/app.py sets up a Flask application that acts as a webhook receiver API, typically consumed by external webhook providers rather than browser clients using cookie-based authentication. Because this touches security-sensitive configurations and permissions/protection policies, the issue must be deferred per instructions requiring security-sensitive changes to be deferred unless independently established as safe."
+    },
+    {
+      "issueKey": "AaKPMQcqi3wRhyAg_oLi",
+      "rule": "javascript:S2245",
+      "severity": "MAJOR",
+      "component": "arjunalone_hookrelay:api/templates/index.html",
+      "line": 82,
+      "triageDecision": "DEFER",
+      "requestedDecision": "SKIP",
+      "confidence": 0.95,
+      "priorityScore": 75,
+      "overrides": [
+        "Security-sensitive context cannot be skipped automatically without human review."
+      ],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 3781,
+      "triageFallbackUsed": false,
+      "predictionId": 12,
+      "stageOutcome": "DEFERRED",
+      "note": "The issue flags the use of Math.random() as a pseudorandom number generator for generating a non-cryptographic UI idempotency key fallback (when crypto.randomUUID is not available). Since this is purely client-side UI helper code for generating a short, non-security-sensitive string ('key-' prefix + random fragment) in an HTML template, using Math.random() poses no security risk. Therefore, the finding is a false positive regarding vulnerability and can be safely skipped."
+    },
+    {
+      "issueKey": "AaKPMQeJi3wRhyAg_oLn",
+      "rule": "docker:S6471",
+      "severity": "MINOR",
+      "component": "arjunalone_hookrelay:worker/Dockerfile",
+      "line": 1,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.5,
+      "priorityScore": 52,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 3715,
+      "triageFallbackUsed": false,
+      "predictionId": 13,
+      "stageOutcome": "DEFERRED",
+      "note": "The issue reports that the default python base image runs with root privileges. While adding a non-root user is a best practice, changing user contexts in Dockerfiles can lead to permission issues with file mounts, entrypoint scripts, and package installations if not carefully structured and fully tested across the entire application stack. Therefore, it is deferred to avoid potential regression risks regarding file permissions."
+    },
+    {
+      "issueKey": "AaKPMQeJi3wRhyAg_oLo",
+      "rule": "docker:S8541",
+      "severity": "MAJOR",
+      "component": "arjunalone_hookrelay:worker/Dockerfile",
+      "line": 6,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.4,
+      "priorityScore": 51,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 4633,
+      "triageFallbackUsed": false,
+      "predictionId": 14,
+      "stageOutcome": "DEFERRED",
+      "note": "The issue warns about omitting '--only-binary :all:' in pip install, which can lead to executing setup scripts from source distributions. However, forcing binary-only installations may break dependencies that do not provide pre-built wheels for python:3.10-slim. This requires verifying dependency availability, making it risky to apply blindly without checking requirements.txt compatibility."
+    },
+    {
+      "issueKey": "AaKPMQeJi3wRhyAg_oLp",
+      "rule": "docker:S8544",
+      "severity": "MAJOR",
+      "component": "arjunalone_hookrelay:worker/Dockerfile",
+      "line": 6,
+      "triageDecision": "DEFER",
+      "requestedDecision": "DEFER",
+      "confidence": 0.3,
+      "priorityScore": 52,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 4264,
+      "triageFallbackUsed": false,
+      "predictionId": 15,
+      "stageOutcome": "DEFERRED",
+      "note": "The issue flags the use of `pip install -r worker/requirements.txt` without version pinning or a lock file, which falls under security-sensitive dependency management. Fixing this requires generating or updating a lock file or pinning explicit versions, which can affect build reproducibility and dependencies across the project. Security-sensitive changes involving dependency locking and potential supply chain impacts should be deferred per instructions."
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 15,
+    "completedOutcomes": 15,
+    "verifiedFixes": 2,
+    "failures": 3,
+    "fixSuccessRate": 1,
+    "calibrationMae": 0.07500000000000001
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "runId": "nightshift-2026-12-20T13-08-13-062Z",
+  "config": {
+    "repoPath": "/home/arjun/night-shift-agents",
+    "projectKey": "arjunalone_night-shift-agents",
+    "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+    "maxIssues": 1,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": false,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 3,
+    "byStatus": {
+      "ok": 2,
+      "deferred": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 625,
+        "avgMs": 625,
+        "maxMs": 625
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 1481,
+        "avgMs": 1481,
+        "maxMs": 1481
+      },
+      "triage": {
+        "count": 1,
+        "totalMs": 24404,
+        "avgMs": 24404,
+        "maxMs": 24404
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 1408,
+    "outputTokensKnown": 228,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 1
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/repo-context.ts",
+      "line": 176,
+      "triageDecision": "DEFER",
+      "requestedDecision": "FIX",
+      "confidence": 0.8,
+      "priorityScore": 72,
+      "overrides": [
+        "Fix confidence is below 0.85."
+      ],
+      "triageProvider": "openrouter",
+      "triageLatencyMs": 24404,
+      "triageFallbackUsed": false,
+      "predictionId": 1,
+      "stageOutcome": "DEFERRED",
+      "note": "The finding reports a code smell about regex backtracking performance on line 176 of scripts/repo-context.ts. The regex /#.*$/gm is used to strip hash comments; its impact on runtime is minimal and the fix (e.g., simplifying the pattern) is low-risk. The change is straightforward, does not affect security, and existing tests can verify behavior. Therefore it is suitable for autonomous repair."
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 1,
+    "completedOutcomes": 1,
+    "verifiedFixes": 0,
+    "failures": 0,
+    "fixSuccessRate": null,
+    "calibrationMae": null
+  }
+}

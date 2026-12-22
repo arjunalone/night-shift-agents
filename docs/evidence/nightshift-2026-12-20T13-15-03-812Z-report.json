@@ -1,0 +1,113 @@
+{
+  "runId": "nightshift-2026-12-20T13-15-03-812Z",
+  "config": {
+    "repoPath": "/home/arjun/night-shift-agents",
+    "projectKey": "arjunalone_night-shift-agents",
+    "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+    "maxIssues": 1,
+    "maxRuntimeMinutes": 15,
+    "maxUsd": 0,
+    "baseBranch": "main",
+    "triageOnly": false,
+    "dryRunPr": false,
+    "skipSonarPoll": false,
+    "verifyDeps": true,
+    "tirionRoutes": [
+      {
+        "providerProfile": "openrouter",
+        "baseModel": "openrouter/free"
+      },
+      {
+        "providerProfile": "deepseek",
+        "baseModel": "deepseek-flash"
+      }
+    ],
+    "tirionTimeoutSeconds": 240,
+    "tirionMaxRequests": 8,
+    "dbPath": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite",
+    "reportDir": "/home/arjun/night-shift-agents/runs"
+  },
+  "summary": {
+    "totalEvents": 5,
+    "byStatus": {
+      "ok": 4,
+      "failed": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 409,
+        "avgMs": 409,
+        "maxMs": 409
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 1082,
+        "avgMs": 1082,
+        "maxMs": 1082
+      },
+      "triage": {
+        "count": 1,
+        "totalMs": 2125,
+        "avgMs": 2125,
+        "maxMs": 2125
+      },
+      "worktree": {
+        "count": 1,
+        "totalMs": 53,
+        "avgMs": 53,
+        "maxMs": 53
+      },
+      "tirion": {
+        "count": 1,
+        "totalMs": 12690,
+        "avgMs": 12690,
+        "maxMs": 12690
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 1,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": 1,
+    "inputTokensKnown": 1487,
+    "outputTokensKnown": 221,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 1,
+    "eventsWithUnknownCost": 2
+  },
+  "reports": [
+    {
+      "issueKey": "AaKPqlVYgDY9Fuzk-jsv",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/repo-context.ts",
+      "line": 176,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 89,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 2125,
+      "triageFallbackUsed": false,
+      "predictionId": 2,
+      "stageOutcome": "EXECUTION_FAILED",
+      "note": "Permission denials occurred or were not reported.\ntirion: session sess_705582ff6de2ed48\ntool: read_slice, /home/arjun/nightshift-worktrees/night-shift-agents-aakpqlvygdy9fuzk-jsv-a4774698/scripts/repo-context.ts\npermission: read_slice, denied under fail-on-ask: reads outside this workspace\npermission: denied once: the selected --prompt-permission-mode denied this request; choose allow-and-record or auto-approve-ask to allow eligible requests; the permission was applied\ntirion: failed after 11s, 1 tool call, 1 file, openrouter/free, 25,702 input and 792 output tokens, $0.00, session sess_705582ff6de2ed48\nerror: non-interactive prompt requested permission; rerun with --prompt-permission-mode auto-approve-ask to answer every Ask in this run with Allow/Once, or settle this call durably by adding its rule to your User or Local settings: `[permissions]` `allow = [\"Read(/home/arjun/nightshift-ScriptPath/scripts/repo-context.ts)\"]`",
+      "tirionProvider": "openrouter",
+      "tirionModel": "openrouter/free",
+      "tirionDurationMs": 12690
+    }
+  ],
+  "memoryStats": {
+    "totalPredictions": 2,
+    "completedOutcomes": 2,
+    "verifiedFixes": 0,
+    "failures": 1,
+    "fixSuccessRate": null,
+    "calibrationMae": null
+  }
+}
