@@ -1,0 +1,753 @@
+nohup: ignoring input
+=== [Cycle 1/13] 2026-12-22T16:43:23Z ===
+(node:127633) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+NightShift run failed: Model provider gemini stream ended before a finish_reason or [DONE] (chat.completions): the answer is incomplete.
+=== [Cycle 2/13] 2026-12-22T17:13:27Z ===
+(node:145495) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+NightShift run failed: Model provider gemini stream ended before a finish_reason or [DONE] (chat.completions): the answer is incomplete.
+=== [Cycle 3/13] 2026-12-22T17:44:02Z ===
+(node:162421) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T17-44-03-587Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "DEFER",
+      "requestedDecision": "FIX",
+      "confidence": 0.7,
+      "priorityScore": 64,
+      "overrides": [
+        "Fix confidence is below 0.85.",
+        "Regression risk exceeds the autonomous threshold (0.2).",
+        "Supporting evidence is below 0.7."
+      ],
+      "triageProvider": "openrouter",
+      "triageLatencyMs": 672190,
+      "triageFallbackUsed": true,
+      "predictionId": 17,
+      "stageOutcome": "DEFERRED",
+      "note": "The only regular expression in the visible source is the fenced-code-block matcher at line 148; its lazy capture group combined with the adjacent \\s* quantifiers yields super-linear runtime on malformed input (long whitespace without a closing fence). The issue line number (143) does not match the regex location, but the regex is unambiguously identified. The finding is in scope (same file), not security-sensitive, and the enclosing function is pure and covered by detected automated tests, so a scoped simplification (e.g., dropping the redundant \\s* quantifiers, which are unnecessary because the captured group is trimmed) is feasible with moderate regression risk."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 85,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 8636,
+      "triageFallbackUsed": false,
+      "predictionId": 18,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regex in normalizeBaseUrl uses `\\/+ $` which can be simplified to `\\/+$` to prevent potential super-linear backtracking or redundant quantification as reported by SonarQube. This is a straightforward, low-complexity fix backed by similar past successful repairs in the repository."
+    }
+  ],
+  "summary": {
+    "totalEvents": 6,
+    "byStatus": {
+      "ok": 3,
+      "failed": 1,
+      "fallback": 1,
+      "deferred": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 586,
+        "avgMs": 586,
+        "maxMs": 586
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 766,
+        "avgMs": 766,
+        "maxMs": 766
+      },
+      "triage": {
+        "count": 3,
+        "totalMs": 682708,
+        "avgMs": 227569,
+        "maxMs": 672190
+      }
+    },
+    "retries": 0,
+    "fallbacks": 1,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3083,
+    "outputTokensKnown": 376,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T17-44-03-587Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T17-44-03-587Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T17-44-03-587Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 4/13] 2026-12-22T18:25:25Z ===
+(node:185204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T18-25-27-065Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 85,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 6416,
+      "triageFallbackUsed": false,
+      "predictionId": 19,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regular expression parsing logic in extractJsonPayload uses a fenced code block regex that can be simplified or rewritten to avoid super-linear backtracking, matching successfully resolved instances of typescript:S8786 in similar contexts."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 90,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 6463,
+      "triageFallbackUsed": false,
+      "predictionId": 20,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The issue points to a regular expression used in normalizeBaseUrl at line 67 (.replace(/\\+$/, '')) which has a known super-linear backtracking vulnerability flagged by SonarQube rule typescript:S8786. Simplifying the regex to avoid catastrophic backtracking (e.g., replacing with a simple non-backtracking structure or string manipulation) is straightforward, safe, and easily testable."
+    }
+  ],
+  "summary": {
+    "totalEvents": 4,
+    "byStatus": {
+      "ok": 4
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 708,
+        "avgMs": 708,
+        "maxMs": 708
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 600,
+        "avgMs": 600,
+        "maxMs": 600
+      },
+      "triage": {
+        "count": 2,
+        "totalMs": 12879,
+        "avgMs": 6440,
+        "maxMs": 6463
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3392,
+    "outputTokensKnown": 409,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T18-25-27-065Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T18-25-27-065Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T18-25-27-065Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 5/13] 2026-12-22T18:55:41Z ===
+(node:201746) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+NightShift run failed: Model provider gemini stream ended before a finish_reason or [DONE] (chat.completions): the answer is incomplete.
+=== [Cycle 6/13] 2026-12-22T19:25:56Z ===
+(node:218273) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T19-25-58-274Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "DEFER",
+      "requestedDecision": "FIX",
+      "confidence": 0.9,
+      "priorityScore": 66,
+      "overrides": [
+        "Supporting evidence is below 0.7."
+      ],
+      "triageProvider": "openrouter",
+      "triageLatencyMs": 24272,
+      "triageFallbackUsed": true,
+      "predictionId": 22,
+      "stageOutcome": "DEFERRED",
+      "note": "The SonarQube finding flags a code smell (CODE_SMELL) on line 143 of scripts/omega-decision.ts asking to simplify a regex that causes super-linear backtracking. Historical data shows a similar typescript:S8786 issue was resolved and confirmed fixed with high predicted confidence. The fix is a targeted regex simplification, low functional impact, moderate effort (requires understanding the pattern), low regression risk, and easily testable via existing automated tests. However, the current issue record carries a low evidenceQuality (0.10) and low simplicity (0.15), indicating insufficient diagnostic support, so confidence is tempered but still justified."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 84,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 6080,
+      "triageFallbackUsed": false,
+      "predictionId": 23,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The issue points to a regular expression performance smell (typescript:S8786) at line 67 in scripts/sonar-verifier.ts: `rawUrl.trim().replace(/\\/+$/, \"\");`. The regex `\\/+$` inside replace can be simplified or rewritten to avoid super-linear backtracking or potential issues, mirroring historical successful fixes for rule S8786 in this repository. The fix is extremely localized, has low regression risk, and is easy to test."
+    }
+  ],
+  "summary": {
+    "totalEvents": 6,
+    "byStatus": {
+      "ok": 3,
+      "failed": 1,
+      "fallback": 1,
+      "deferred": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 544,
+        "avgMs": 544,
+        "maxMs": 544
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 789,
+        "avgMs": 789,
+        "maxMs": 789
+      },
+      "triage": {
+        "count": 3,
+        "totalMs": 34777,
+        "avgMs": 11592,
+        "maxMs": 24272
+      }
+    },
+    "retries": 0,
+    "fallbacks": 1,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3185,
+    "outputTokensKnown": 451,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T19-25-58-274Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T19-25-58-274Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T19-25-58-274Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 7/13] 2026-12-22T19:56:30Z ===
+(node:234970) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+NightShift run failed: Model provider gemini stream ended before a finish_reason or [DONE] (chat.completions): the answer is incomplete.
+=== [Cycle 8/13] 2026-12-22T20:26:34Z ===
+(node:251426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+NightShift run failed: Model provider gemini stream ended before a finish_reason or [DONE] (chat.completions): the answer is incomplete.
+=== [Cycle 9/13] 2026-12-22T20:58:01Z ===
+(node:268601) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T20-58-02-419Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 88,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 20347,
+      "triageFallbackUsed": false,
+      "predictionId": 25,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regular expression on line 148 uses potential backtracking patterns in ````(?:json)?\\s*([\\s\\S]*?)\\s*```` which triggers SonarQube rule S8786. Similar regex complexity warnings in this repository have been successfully fixed by simplifying the expression without altering functionality."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 88,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 18105,
+      "triageFallbackUsed": false,
+      "predictionId": 26,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regex `\\/+$` in `normalizeBaseUrl` has super-linear performance due to potential catastrophic backtracking with slashes. Simplifying it to `\\/+$` or avoiding overlapping repetitions is straightforward, highly testable, and carries minimal regression risk. Similar regular expression simplification issues in this repository have been successfully fixed and verified."
+    }
+  ],
+  "summary": {
+    "totalEvents": 4,
+    "byStatus": {
+      "ok": 4
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 526,
+        "avgMs": 526,
+        "maxMs": 526
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 939,
+        "avgMs": 939,
+        "maxMs": 939
+      },
+      "triage": {
+        "count": 2,
+        "totalMs": 38452,
+        "avgMs": 19226,
+        "maxMs": 20347
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3392,
+    "outputTokensKnown": 405,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T20-58-02-419Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T20-58-02-419Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T20-58-02-419Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 10/13] 2026-12-22T21:28:42Z ===
+(node:285357) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T21-28-43-727Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "DEFER",
+      "requestedDecision": "FIX",
+      "confidence": 0.78,
+      "priorityScore": 70,
+      "overrides": [
+        "Fix confidence is below 0.85.",
+        "Regression risk exceeds the autonomous threshold (0.2).",
+        "Supporting evidence is below 0.7."
+      ],
+      "triageProvider": "openrouter",
+      "triageLatencyMs": 346032,
+      "triageFallbackUsed": true,
+      "predictionId": 27,
+      "stageOutcome": "DEFERRED",
+      "note": "The finding is a performance code smell involving a potentially catastrophic-backtracking regex in extractJsonPayload. The fix (rewrite the regex to remove ambiguous overlapping quantifiers such as [\\s\\S]*? followed by \\s*) is well understood, locally scoped, and independently testable via npm test. Regression risk is modest because the regex only affects JSON payload extraction from model output, not auth or destructive logic. The main caveat is the reported line (143) does not contain a regex; the actual regex is at line 148, so the repair must target line 148 and preserve extraction behavior."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 88,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 1236,
+      "triageFallbackUsed": false,
+      "predictionId": 28,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regex at line 67 uses a trailing slash replacement pattern with super-linear backtracking behavior over certain inputs (/.+\\/+$/). Similar issues in this repository (typescript:S8786) have been successfully resolved by simplifying the regex without changing runtime semantics."
+    }
+  ],
+  "summary": {
+    "totalEvents": 6,
+    "byStatus": {
+      "ok": 3,
+      "failed": 1,
+      "fallback": 1,
+      "deferred": 1
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 596,
+        "avgMs": 596,
+        "maxMs": 596
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 636,
+        "avgMs": 636,
+        "maxMs": 636
+      },
+      "triage": {
+        "count": 3,
+        "totalMs": 350137,
+        "avgMs": 116712,
+        "maxMs": 346032
+      }
+    },
+    "retries": 0,
+    "fallbacks": 1,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 4994,
+    "outputTokensKnown": 566,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T21-28-43-727Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T21-28-43-727Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T21-28-43-727Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 11/13] 2026-12-22T22:04:32Z ===
+(node:305384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T22-04-33-959Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 85,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 1346,
+      "triageFallbackUsed": false,
+      "predictionId": 29,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regular expression parsing or matching logic around line 143 in scripts/omega-decision.ts has been flagged for potential catastrophic backtracking or super-linear performance. Based on historical outcomes in this repository for rule typescript:S8786, these regex simplifications are straightforward, low-risk, and easily testable."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 83,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 1416,
+      "triageFallbackUsed": false,
+      "predictionId": 30,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regex in normalizeBaseUrl uses multiple slashes at the end of the string (//+$/) which can cause super-linear backtracking depending on the engine and input length. Simplifying this regex (e.g., to replace multiple slashes more efficiently or avoid nested quantifiers if any, though here it is a simple trailing slash removal) is extremely straightforward and well-supported by historical precedent."
+    }
+  ],
+  "summary": {
+    "totalEvents": 4,
+    "byStatus": {
+      "ok": 4
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 499,
+        "avgMs": 499,
+        "maxMs": 499
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 1005,
+        "avgMs": 1005,
+        "maxMs": 1005
+      },
+      "triage": {
+        "count": 2,
+        "totalMs": 2762,
+        "avgMs": 1381,
+        "maxMs": 1416
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3392,
+    "outputTokensKnown": 403,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T22-04-33-959Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T22-04-33-959Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T22-04-33-959Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 12/13] 2026-12-22T22:34:38Z ===
+(node:321793) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T22-34-39-603Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 89,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 1722,
+      "triageFallbackUsed": false,
+      "predictionId": 31,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regular expression on line 148 uses unanchored greedy matching (`[\\s\\S]*?`) inside a fenced code block extractor, which can lead to catastrophic backtracking under certain inputs. The issue is well-scoped, has clear historical precedent in the repository with successful automated fixes, and can be easily verified using unit tests."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 88,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 1676,
+      "triageFallbackUsed": false,
+      "predictionId": 32,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regular expression `/\\/+$/, \"\"` uses consecutive trailing slash matching that can cause catastrophic backtracking if presented with long sequences of slashes, triggering rule typescript:S8786. Simplifying it to a non-backtracking alternative or direct slice/trim logic is straightforward, has very low complexity and regression risk, and is directly verifiable via existing tests."
+    }
+  ],
+  "summary": {
+    "totalEvents": 4,
+    "byStatus": {
+      "ok": 4
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 491,
+        "avgMs": 491,
+        "maxMs": 491
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 1060,
+        "avgMs": 1060,
+        "maxMs": 1060
+      },
+      "triage": {
+        "count": 2,
+        "totalMs": 3398,
+        "avgMs": 1699,
+        "maxMs": 1722
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3392,
+    "outputTokensKnown": 384,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T22-34-39-603Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T22-34-39-603Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T22-34-39-603Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [Cycle 13/13] 2026-12-22T23:04:44Z ===
+(node:338190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "runId": "nightshift-2026-12-22T23-04-45-797Z",
+  "reports": [
+    {
+      "issueKey": "AaKPqlW2gDY9Fuzk-jsw",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/omega-decision.ts",
+      "line": 143,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 88,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 2288,
+      "triageFallbackUsed": false,
+      "predictionId": 33,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regex at line 148 uses non-lazy or overlapping quantifiers that can lead to catastrophic backtracking under certain inputs. Simplifying the regular expression pattern or making it more restrictive is a well-understood fix with low regression risk and high testability, matching historical successful fixes for this rule."
+    },
+    {
+      "issueKey": "AaKPqlW8gDY9Fuzk-jsx",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "arjunalone_night-shift-agents:scripts/sonar-verifier.ts",
+      "line": 67,
+      "triageDecision": "FIX",
+      "requestedDecision": "FIX",
+      "confidence": 0.95,
+      "priorityScore": 88,
+      "overrides": [],
+      "triageProvider": "gemini",
+      "triageLatencyMs": 1793,
+      "triageFallbackUsed": false,
+      "predictionId": 34,
+      "stageOutcome": "FIX_PLANNED_TRIAGE_ONLY",
+      "note": "The regular expression `/\\/+$/, \"\"` uses a trailing plus quantifier on a slash group which can cause super-linear backtracking when matching repeated slashes. Simplifying or replacing this regex (e.g., using `.replace(/\\/+$/, '')` or string manipulation if appropriate, or a simpler non-backtracking pattern) is straightforward, has low complexity, low regression risk, and can be fully verified with existing test suites."
+    }
+  ],
+  "summary": {
+    "totalEvents": 4,
+    "byStatus": {
+      "ok": 4
+    },
+    "latencyByStage": {
+      "controller": {
+        "count": 1,
+        "totalMs": 583,
+        "avgMs": 583,
+        "maxMs": 583
+      },
+      "sync": {
+        "count": 1,
+        "totalMs": 797,
+        "avgMs": 797,
+        "maxMs": 797
+      },
+      "triage": {
+        "count": 2,
+        "totalMs": 4081,
+        "avgMs": 2041,
+        "maxMs": 2288
+      }
+    },
+    "retries": 0,
+    "fallbacks": 0,
+    "rateLimits": 0,
+    "timeouts": 0,
+    "toolCalls": 0,
+    "toolErrors": 0,
+    "toolDenials": 0,
+    "toolSuccessRate": null,
+    "inputTokensKnown": 3392,
+    "outputTokensKnown": 427,
+    "estimatedUsdMicrosKnown": 0,
+    "eventsWithUnknownUsage": 0,
+    "eventsWithUnknownCost": 2
+  },
+  "artifacts": {
+    "jsonl": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T23-04-45-797Z.jsonl",
+    "reportJson": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T23-04-45-797Z-report.json",
+    "reportMd": "/home/arjun/night-shift-agents/runs/nightshift-2026-12-22T23-04-45-797Z-report.md",
+    "memoryDb": "/home/arjun/night-shift-agents/runs/nightshift-memory.sqlite"
+  }
+}
+=== [DONE] 2026-12-22T23:04:51Z ===
